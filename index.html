@@ -48,33 +48,35 @@
   <!-- ===================================================================== -->
   <main id="portalMainCard" class="relative z-10 w-full max-w-[530px] m-auto p-3 sm:p-6">
     <section id="portalGlassBox" class="glass-portal-card px-5 py-6 sm:px-9 sm:py-7">
-      <header class="flex items-center justify-between gap-2 sm:gap-3 mb-5">
+      <header class="grid grid-cols-[72px_1fr_72px] sm:grid-cols-[80px_1fr_80px] items-center gap-2 sm:gap-3 mb-5">
         <div id="portalLeftLogoWrapper"
-             class="w-[89px] h-[80px] sm:w-[80px] sm:h-[80px] flex-shrink-0 rounded-full shadow-md"
+             class="w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] flex-shrink-0 rounded-full shadow-md bg-white/85 border border-white/90 overflow-hidden flex items-center justify-center"
              title="Alcaldía De Zamora - ¡Guatire un estilo de vida!">
           <img id="portalLeftLogoImg"
                src="img/logo-alcaldia.png"
                alt="Logo Alcaldía De Zamora"
+               onerror="handlePortalLogoError(this, 'Alcaldía')"
                class="w-full h-full object-cover rounded-full" />
         </div>
 
-        <div class="flex-1 min-w-0 text-center px-1">
+        <div class="min-w-0 text-center px-1">
           <p id="portalInstitutionTitle"
              class="text-[11px] sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0949A3] leading-tight">
             PROTECCIÓN CIVIL DE ZAMORA
           </p>
           <h1 id="portalSubtitleHeading"
-              class="text-xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight mt-0.5 leading-tight">
+              class="text-lg sm:text-[26px] font-extrabold text-slate-900 tracking-tight mt-0.5 leading-tight">
             Control de Vehículos
           </h1>
         </div>
 
         <div id="portalRightLogoWrapper"
-             class="w-[89px] h-[80px] sm:w-[80px] sm:h-[80px] flex-shrink-0"
+             class="w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] flex-shrink-0 rounded-full shadow-md bg-white/85 border border-white/90 overflow-hidden flex items-center justify-center"
              title="Protección Civil y Administración de Desastres - Miranda - Municipio Zamora">
           <img id="portalRightLogoImg"
                src="img/logo-pc.jpeg"
                alt="Emblema Protección Civil Municipio Zamora"
+               onerror="handlePortalLogoError(this, 'PC Zamora')"
                class="w-full h-full object-cover rounded-full" />
         </div>
       </header>
