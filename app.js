@@ -398,6 +398,19 @@ const MASTER_ADMIN_CEDULA_DIGITS = '12345678';
       }
     }
 
+    function handlePortalLogoError(imgEl, labelText) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.style.display = 'none';
+      const parent = imgEl.parentElement;
+      if (parent && !parent.querySelector('.logo-fallback-badge')) {
+        const span = document.createElement('span');
+        span.className = 'logo-fallback-badge text-[10px] font-extrabold text-[#0949A3] text-center px-1 leading-tight select-none';
+        span.textContent = labelText || 'Logo';
+        parent.appendChild(span);
+      }
+    }
+
     function setLogoImageElement(imgEl, wrapperEl, srcValue, fallbackAlt) {
       if (!imgEl) return;
       const clean = String(srcValue || '').trim();
