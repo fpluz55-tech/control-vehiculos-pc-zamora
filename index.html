@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0047AB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PROTECCIÓN CIVIL DE ZAMORA - Control de Vehículos y Acceso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            zamora: {
+              blue: '#0047AB',
+              medium: '#0D63D6',
+              light: '#E3F2FD',
+              dark: '#042454',
+              accent: '#0949A3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="alcaldiaBackdrop" class="alcaldia-backdrop" aria-hidden="true"></div>
+  <div class="alcaldia-vignette" aria-hidden="true"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PORTADA PRINCIPAL                                                  -->
+  <!-- ===================================================================== -->
+  <main id="portalMainCard" class="relative z-10 w-full max-w-[530px] m-auto p-3 sm:p-6">
+    <section id="portalGlassBox" class="glass-portal-card px-5 py-6 sm:px-9 sm:py-7">
+      <header class="flex items-center justify-between gap-2 sm:gap-3 mb-5">
+        <div id="portalLeftLogoWrapper"
+             class="w-[89px] h-[80px] sm:w-[80px] sm:h-[80px] flex-shrink-0 rounded-full shadow-md"
+             title="Alcaldía De Zamora - ¡Guatire un estilo de vida!">
+          <img id="portalLeftLogoImg"
+               src="img/logo-alcaldia.png"
+               alt="Logo Alcaldía De Zamora"
+               class="w-full h-full object-cover rounded-full" />
+        </div>
+
+        <div class="flex-1 min-w-0 text-center px-1">
+          <p id="portalInstitutionTitle"
+             class="text-[11px] sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0949A3] leading-tight">
+            PROTECCIÓN CIVIL DE ZAMORA
+          </p>
+          <h1 id="portalSubtitleHeading"
+              class="text-xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight mt-0.5 leading-tight">
+            Control de Vehículos
+          </h1>
+        </div>
+
+        <div id="portalRightLogoWrapper"
+             class="w-[89px] h-[80px] sm:w-[80px] sm:h-[80px] flex-shrink-0"
+             title="Protección Civil y Administración de Desastres - Miranda - Municipio Zamora">
+          <img id="portalRightLogoImg"
+               src="img/logo-pc.jpeg"
+               alt="Emblema Protección Civil Municipio Zamora"
+               class="w-full h-full object-cover rounded-full" />
+        </div>
+      </header>
+
+      <div id="portalAlert"
+           class="hidden mb-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border shadow-sm"
+           role="alert">
+        <div class="flex items-start gap-2.5">
+          <span id="portalAlertIcon" class="text-base leading-none mt-0.5"></span>
+          <div>
+            <p id="portalAlertTitle" class="font-bold"></p>
+            <p id="portalAlertMessage" class="mt-0.5 leading-snug"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="loginPanel">
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4" novalidate>
+          <div>
+            <label for="loginCedula" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Cédula
+            </label>
+            <input type="text"
+                   id="loginCedula"
+                   name="loginCedula"
+                   autocomplete="username"
+                   placeholder="V-00.000.000"
+                   oninput="formatVenezuelanCedula(this)"
+                   class="portal-input w-full rounded-xl px-4 py-3 text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400" />
+          </div>
+
+          <div>
+            <label for="loginClave" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Clave
+            </label>
+            <div class="relative">
+              <input type="password"
+                     id="loginClave"
+                     name="loginClave"
+                     autocomplete="current-password"
+                     placeholder="••••••••"
+                     class="portal-input w-full rounded-xl pl-4 pr-12 py-3 text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400" />
+              <button type="button"
+                      onclick="togglePasswordVisibility('loginClave', 'loginEyeIcon')"
+                      aria-label="Mostrar u ocultar contraseña"
+                      class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-[#0D63D6] cursor-pointer">
+                <svg id="loginEyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <button type="submit"
+                    id="loginSubmitBtn"
+                    class="btn-institutional w-full py-3 px-6 rounded-xl text-white font-bold text-sm sm:text-base tracking-wide cursor-pointer">
+              Ingresar
+            </button>
+          </div>
+
+          <div class="text-center pt-0.5">
+            <button type="button"
+                    onclick="openRecoveryModal()"
+                    class="text-xs sm:text-sm font-medium text-[#0D63D6] hover:text-[#08469A] hover:underline cursor-pointer">
+              ¿Olvidaste tu contraseña? Recuperar vía Gmail
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <footer class="mt-5 pt-2 text-center">
+        <p id="portalFooterSignature" class="text-[11px] sm:text-xs italic text-slate-600 font-medium">
+          Realizado por el Departamento de Tecnología y Sistema Municipio Zamora – JPRE
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. PANEL DE ADMINISTRADOR / DISEÑADOR                                  -->
+  <!-- ===================================================================== -->
+  <section id="adminWorkspace" class="hidden relative z-10 w-full max-w-6xl m-auto p-3 sm:p-6">
+    <div class="mb-4 bg-[#042454] text-white rounded-2xl py-2.5 px-4 font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 border border-white/15">
+      <i class="fa-solid fa-hand text-amber-300 text-base"></i>
+      <span>Bienvenido a tu Protección Civil</span>
+    </div>
+
+    <div class="glass-portal-card p-5 sm:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-300/60">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="adminHeaderInst" class="text-xs font-extrabold uppercase tracking-wider text-[#0949A3]">
+              PROTECCIÓN CIVIL DE ZAMORA
+            </span>
+            <span id="adminSessionRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0D63D6] text-white">
+              Administrador Autorizado
+            </span>
+          </div>
+          <h2 id="adminActiveSessionTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+            Bienvenido Francisco Pérez (Administrador)
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button"
+                  onclick="returnToPortalView(true)"
+                  class="px-3.5 py-2 rounded-full bg-white/90 hover:bg-white text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Regresar Atrás</span>
+          </button>
+          <button type="button"
+                  id="adminVehiclesBtn"
+                  onclick="openVehiclesSystemFromSession(activeSessionUser?.role || 'Administrador')"
+                  class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
+            <i class="fa-solid fa-ambulance mr-1"></i> Control de Vehículos
+          </button>
+          <button type="button"
+                  onclick="returnToPortalView(true)"
+                  class="group px-4 py-2 rounded-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-900/20 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-power-off transition-transform group-hover:scale-110"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminWorkspaceAlert" class="hidden mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3 my-5">
+        <button type="button" id="adminNavUsersBtn" onclick="switchAdminTab('users')" class="role-pill-btn active-role flex-1 py-2.5 px-4 text-xs sm:text-sm">
+          1. Administrar Roles y Usuarios
+        </button>
+        <button type="button" id="adminNavEditorBtn" onclick="switchAdminTab('editor')" class="role-pill-btn inactive-role hidden flex-1 py-2.5 px-4 text-xs sm:text-sm">
+          2. Editar Página Web en Vivo
+        </button>
+        <button type="button" id="adminNavActivityBtn" onclick="switchAdminTab('activity')" class="role-pill-btn inactive-role flex-1 py-2.5 px-4 text-xs sm:text-sm">
+          3. Actividad de Hoy (<span id="todayActivityCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Subpanel 1: Usuarios y Roles -->
+      <div id="adminUsersSubpanel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm">
+          <h3 id="adminUserFormHeading" class="text-base font-extrabold text-slate-900 mb-3">
+            Registrar / Asignar Rol
+          </h3>
+          <form id="adminUserCrudForm" onsubmit="handleAdminSaveUser(event)" class="space-y-3" novalidate>
+            <input type="hidden" id="editingUserKey" value="" />
+            <div>
+              <label for="admNombre" class="block text-xs font-bold text-slate-700 mb-1">Nombre Completo</label>
+              <input type="text" id="admNombre" placeholder="Ej. Francisco Pérez" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="admCedula" class="block text-xs font-bold text-slate-700 mb-1">Cédula</label>
+                <input type="text" id="admCedula" placeholder="V-00.000.000" oninput="formatVenezuelanCedula(this)" class="portal-input w-full rounded-xl px-3 py-2 text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="admClave" class="block text-xs font-bold text-slate-700 mb-1">Clave de Acceso</label>
+                <input type="text" id="admClave" placeholder="Ej. 1234" class="portal-input w-full rounded-xl px-3 py-2 text-sm text-slate-900" />
+              </div>
+            </div>
+            <div>
+              <label for="admGmail" class="block text-xs font-bold text-slate-700 mb-1">Correo Gmail</label>
+              <input type="email" id="admGmail" placeholder="correo@gmail.com" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="admParroquia" class="block text-xs font-bold text-slate-700 mb-1">Parroquia / Área</label>
+                <input type="text" id="admParroquia" placeholder="Guatire / Bolívar" class="portal-input w-full rounded-xl px-3 py-2 text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="admRol" class="block text-xs font-bold text-slate-700 mb-1">Rol Asignado</label>
+                <select id="admRol" class="portal-input w-full rounded-xl px-3 py-2 text-sm text-slate-900 bg-white">
+                  <option value="Usuario">Usuario</option>
+                  <option value="Administrador">Administrador</option>
+                </select>
+              </div>
+              <div>
+                <label for="admGrupo" class="block text-xs font-bold text-slate-700 mb-1">Grupo</label>
+                <select id="admGrupo" class="portal-input w-full rounded-xl px-3 py-2 text-sm text-slate-900 bg-white font-bold">
+                  <option value="A">Grupo A</option>
+                  <option value="B">Grupo B</option>
+                  <option value="C">Grupo C</option>
+                  <option value="D">Grupo D</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="submit" id="admSaveUserBtn" class="btn-institutional flex-1 py-2.5 px-4 rounded-full text-white font-bold text-xs sm:text-sm cursor-pointer">
+                Guardar Usuario
+              </button>
+              <button type="button" id="admCancelEditBtn" onclick="resetAdminUserForm()" class="hidden py-2.5 px-4 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2.5 flex-wrap mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">
+              Cuentas y Roles Registrados (<span id="registeredUsersCount">0</span>)
+            </h3>
+            <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+              <button type="button" onclick="resetSelectedOrAllUserPasswords()" class="px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500 text-amber-950 hover:text-white text-xs font-bold border border-amber-500/35 cursor-pointer">
+                Restablecer Claves (1234)
+              </button>
+              <input type="text" id="userFilterInput" oninput="renderUsersTable()" placeholder="Buscar cédula, nombre o rol..." class="portal-input rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-slate-900 w-full sm:w-56" />
+            </div>
+          </div>
+          <div class="overflow-x-auto thin-scroll flex-1 max-h-[340px]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                  <th class="py-2 px-2">Cédula</th>
+                  <th class="py-2 px-2">Nombre / Correo</th>
+                  <th class="py-2 px-2">Rol</th>
+                  <th class="py-2 px-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-200/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subpanel 2: Editor en Vivo y Control de Logos -->
+      <div id="adminEditorSubpanel" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#0949A3]">Textos de Portada y Firma</h3>
+            <div>
+              <label for="cfgInstitutionTitle" class="block text-xs font-bold text-slate-700 mb-1">Título de la Institución</label>
+              <input type="text" id="cfgInstitutionTitle" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+            <div>
+              <label for="cfgSubtitleHeading" class="block text-xs font-bold text-slate-700 mb-1">Subtítulo Principal</label>
+              <input type="text" id="cfgSubtitleHeading" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+            <div>
+              <label for="cfgLeftLogoSlogan" class="block text-xs font-bold text-slate-700 mb-1">Eslogan / Título del Logo Izquierdo</label>
+              <input type="text" id="cfgLeftLogoSlogan" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+            <div>
+              <label for="cfgFooterSignature" class="block text-xs font-bold text-slate-700 mb-1">Texto del Pie de Página</label>
+              <input type="text" id="cfgFooterSignature" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+          </div>
+
+          <div class="bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#0949A3]">Colores de Fondo y Comunicados</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfgBgDark" class="block text-xs font-bold text-slate-700 mb-1">Azul Profundo Fondo</label>
+                <div class="flex items-center gap-2 portal-input rounded-xl px-3 py-1.5">
+                  <input type="color" id="cfgBgDark" oninput="previewLiveConfigFromInputs()" class="w-7 h-7 cursor-pointer border-0 bg-transparent" />
+                  <span id="cfgBgDarkHex" class="text-xs font-mono font-bold text-slate-700">#042454</span>
+                </div>
+              </div>
+              <div>
+                <label for="cfgBgBright" class="block text-xs font-bold text-slate-700 mb-1">Azul Alcaldía Fondo</label>
+                <div class="flex items-center gap-2 portal-input rounded-xl px-3 py-1.5">
+                  <input type="color" id="cfgBgBright" oninput="previewLiveConfigFromInputs()" class="w-7 h-7 cursor-pointer border-0 bg-transparent" />
+                  <span id="cfgBgBrightHex" class="text-xs font-mono font-bold text-slate-700">#0D63D6</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="cfgNoticeTitle" class="block text-xs font-bold text-slate-700 mb-1">Título de Comunicado / Aviso</label>
+              <input type="text" id="cfgNoticeTitle" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+            <div>
+              <label for="cfgNoticeBody" class="block text-xs font-bold text-slate-700 mb-1">Contenido del Comunicado / Aviso</label>
+              <textarea id="cfgNoticeBody" rows="2" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900"></textarea>
+            </div>
+            <div>
+              <label for="cfgOperationalModules" class="block text-xs font-bold text-slate-700 mb-1">Módulos Operativos Activos (separados por coma)</label>
+              <input type="text" id="cfgOperationalModules" oninput="previewLiveConfigFromInputs()" class="portal-input w-full rounded-xl px-3.5 py-2 text-sm font-medium text-slate-900" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/85 rounded-2xl p-4 sm:p-5 border border-white shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#0949A3] flex items-center gap-2">
+                <i class="fa-solid fa-image"></i> Control de Logos Institucionales
+              </h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Sube una imagen desde tu dispositivo o ingresa una ruta/URL para actualizar los logos en vivo y guardarlos.
+              </p>
+            </div>
+            <button type="button" onclick="resetLogosToDefault()" class="px-3 py-1.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer self-start sm:self-auto">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Restaurar Logos Originales
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-full bg-white border border-slate-300 shadow-xs overflow-hidden flex items-center justify-center shrink-0">
+                  <img id="previewLogoLeft" src="img/logo-alcaldia.png" alt="Vista previa Logo Izquierdo" class="w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold uppercase text-slate-800">Logo Izquierdo (Alcaldía)</p>
+                  <p class="text-[11px] text-slate-500 truncate">Portada, cabecera de vehículos y acta</p>
+                </div>
+              </div>
+              <div>
+                <label for="fileLogoLeft" class="block text-xs font-bold text-slate-700 mb-1">Subir Imagen desde Dispositivo</label>
+                <input type="file" id="fileLogoLeft" accept="image/*" onchange="handleLogoFileUpload('left', this)" class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#0D63D6] file:text-white hover:file:bg-[#0949A3] cursor-pointer" />
+              </div>
+              <div>
+                <label for="cfgLogoLeftSrc" class="block text-xs font-bold text-slate-700 mb-1">Ruta o URL de Imagen</label>
+                <div class="flex gap-2">
+                  <input type="text" id="cfgLogoLeftSrc" oninput="handleLogoUrlInput('left', this.value)" placeholder="img/logo-alcaldia.png o https://..." class="portal-input flex-1 min-w-0 rounded-xl px-3 py-2 text-xs font-medium text-slate-900" />
+                  <button type="button" onclick="clearSingleLogo('left')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold shrink-0 cursor-pointer" title="Quitar logo izquierdo">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-full bg-white border border-slate-300 shadow-xs overflow-hidden flex items-center justify-center shrink-0">
+                  <img id="previewLogoRight" src="img/logo-pc.jpeg" alt="Vista previa Logo Derecho" class="w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold uppercase text-slate-800">Logo Derecho (Protección Civil)</p>
+                  <p class="text-[11px] text-slate-500 truncate">Emblema institucional en portada y acta</p>
+                </div>
+              </div>
+              <div>
+                <label for="fileLogoRight" class="block text-xs font-bold text-slate-700 mb-1">Subir Imagen desde Dispositivo</label>
+                <input type="file" id="fileLogoRight" accept="image/*" onchange="handleLogoFileUpload('right', this)" class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#0D63D6] file:text-white hover:file:bg-[#0949A3] cursor-pointer" />
+              </div>
+              <div>
+                <label for="cfgLogoRightSrc" class="block text-xs font-bold text-slate-700 mb-1">Ruta o URL de Imagen</label>
+                <div class="flex gap-2">
+                  <input type="text" id="cfgLogoRightSrc" oninput="handleLogoUrlInput('right', this.value)" placeholder="img/logo-pc.jpeg o https://..." class="portal-input flex-1 min-w-0 rounded-xl px-3 py-2 text-xs font-medium text-slate-900" />
+                  <button type="button" onclick="clearSingleLogo('right')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold shrink-0 cursor-pointer" title="Quitar logo derecho">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/75 rounded-2xl p-4 border border-white flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs text-slate-700">
+            Los cambios se aplican en vivo y quedan guardados en <code class="font-bold text-[#0949A3]">localStorage</code> al recargar la página.
+          </p>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button type="button" onclick="restoreDefaultSiteConfig()" class="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+              Restaurar Valores por Defecto
+            </button>
+            <button type="button" onclick="saveSiteConfigChanges()" class="btn-institutional flex-1 sm:flex-initial py-2.5 px-6 rounded-full text-white font-bold text-xs sm:text-sm cursor-pointer">
+              Guardar Cambios
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subpanel 3: Actividad de Hoy -->
+      <div id="adminActivitySubpanel" class="hidden bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Ingresos del Día de Hoy</h3>
+            <p id="todayActivityDateLabel" class="text-xs text-slate-500"></p>
+          </div>
+          <button type="button" onclick="clearTodayActivityLog()" class="px-3 py-1.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
+            Limpiar Registro
+          </button>
+        </div>
+        <div class="overflow-x-auto thin-scroll max-h-[340px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                <th class="py-2 px-2">Hora</th>
+                <th class="py-2 px-2">Usuario / Cédula</th>
+                <th class="py-2 px-2">Rol</th>
+              </tr>
+            </thead>
+            <tbody id="todayActivityTableBody" class="divide-y divide-slate-200/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="mt-6 pt-3 border-t border-slate-300/50 text-center">
+        <p id="adminFooterSignature" class="text-[11px] sm:text-xs italic text-slate-600">
+          Realizado por el Departamento de Tecnología y Sistema Municipio Zamora – JPRE
+        </p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. VISTA DE USUARIO ESTÁNDAR                                          -->
+  <!-- ===================================================================== -->
+  <section id="userWorkspace" class="hidden relative z-10 w-full max-w-4xl m-auto p-3 sm:p-6">
+    <div class="mb-4 bg-[#042454] text-white rounded-2xl py-2.5 px-4 font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 border border-white/15">
+      <i class="fa-solid fa-hand text-amber-300 text-base"></i>
+      <span>Bienvenido a tu Protección Civil</span>
+    </div>
+
+    <div class="glass-portal-card p-5 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-300/60">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="userHeaderInst" class="text-xs font-extrabold uppercase tracking-wider text-[#0949A3]">
+              PROTECCIÓN CIVIL DE ZAMORA
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+              Rol: Usuario
+            </span>
+          </div>
+          <h2 id="userWelcomeHeading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+            Bienvenido al Portal de Usuario
+          </h2>
+          <p id="userMetaInfo" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button"
+                  onclick="returnToPortalView(true)"
+                  class="px-3.5 py-2 rounded-full bg-white/90 hover:bg-white text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Regresar Atrás</span>
+          </button>
+          <button type="button" onclick="openVehiclesSystemFromSession('Usuario')" class="btn-institutional px-4 py-2 rounded-full text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
+            <i class="fa-solid fa-clipboard-check mr-1"></i> Ir a Control de Vehículos
+          </button>
+          <button type="button" onclick="returnToPortalView(true)" class="group px-4 py-2 rounded-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-900/20 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-power-off transition-transform group-hover:scale-110"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D63D6]">
+          Comunicado Oficial • Municipio Zamora (Guatire)
+        </span>
+        <h3 id="userNoticeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1"></h3>
+        <p id="userNoticeBody" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
+      </div>
+
+      <div class="mt-4 bg-white/80 rounded-2xl p-4 sm:p-5 border border-white shadow-sm">
+        <p class="text-xs font-bold uppercase text-slate-500 mb-2.5">Módulos Operativos Habilitados</p>
+        <div id="userOperationalModulesList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div class="bg-white/75 rounded-2xl p-4 border border-white shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-500">Cédula de Identidad</p>
+          <p id="userCardCedula" class="text-lg font-extrabold text-[#0949A3] mt-1"></p>
+        </div>
+        <div class="bg-white/75 rounded-2xl p-4 border border-white shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-500">Parroquia / Área</p>
+          <p id="userCardParroquia" class="text-lg font-extrabold text-slate-900 mt-1"></p>
+        </div>
+      </div>
+
+      <footer class="mt-6 pt-3 border-t border-slate-300/50 text-center">
+        <p id="userFooterSignature" class="text-[11px] sm:text-xs italic text-slate-600">
+          Realizado por el Departamento de Tecnología y Sistema Municipio Zamora – JPRE
+        </p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. SISTEMA DE CONTROL DE VEHÍCULOS                                    -->
+  <!-- ===================================================================== -->
+  <div id="vehiclesAppShell" class="hidden relative z-10 flex-1 pb-24 md:pb-10">
+    <header class="bg-gradient-to-r from-zamora-dark via-zamora-blue to-zamora-medium text-white shadow-lg sticky top-0 z-40">
+      <div class="bg-[#042454]/95 border-b border-white/15 text-center py-1.5 px-4 font-bold text-[11px] sm:text-xs flex items-center justify-center gap-2">
+        <i class="fa-solid fa-hand text-amber-300 text-xs"></i>
+        <span>Bienvenido a tu Protección Civil</span>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="bg-white p-0.5 rounded-full shadow-md shrink-0 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 overflow-hidden border border-white/40">
+              <img id="vehHeaderLeftLogo" src="img/logo-alcaldia.png" alt="Logo Alcaldía De Zamora" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-[9px] sm:text-[10px] font-medium text-blue-200 uppercase tracking-wider leading-none">
+                República Bolivariana de Venezuela • Edo. Miranda
+              </p>
+              <h2 id="vehHeaderTitle" class="text-xs sm:text-sm font-extrabold tracking-tight leading-tight truncate mt-0.5">
+                ALCALDÍA DEL MUNICIPIO ZAMORA
+              </h2>
+              <p class="text-[10px] sm:text-[11px] font-semibold text-blue-100 leading-tight truncate">
+                Protección Civil y Adm. de Desastres • Ambulancias Guatire
+              </p>
+            </div>
+          </div>
+
+          <nav class="hidden md:flex items-center bg-zamora-dark/55 p-1 rounded-xl border border-white/15 shrink-0">
+            <button type="button" onclick="switchTab('form')" id="nav-desk-form" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-zamora-blue shadow transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i class="fa-solid fa-clipboard-check"></i> Nueva Inspección
+            </button>
+            <button type="button" onclick="switchTab('history')" id="nav-desk-history" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i class="fa-solid fa-database"></i> Historial (<span id="badge-count-desk">0</span>)
+            </button>
+            <button type="button" onclick="openOfficialsModal()" id="nav-desk-officials" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i class="fa-solid fa-users-gear"></i> Funcionarios (<span id="badge-officials-desk">0</span>)
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="hidden xl:block text-right leading-tight mr-1">
+              <span id="veh-active-user-name" class="block text-[11px] font-extrabold text-white max-w-[130px] truncate">Francisco Pérez</span>
+              <span id="veh-active-user-role" class="block text-[9px] font-semibold text-blue-200">Rol: Administrador</span>
+            </div>
+            <button type="button" id="veh-back-admin-btn" onclick="backToRolePanelFromVehicles()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="Regresar atrás a mi panel">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span class="hidden sm:inline">Atrás</span>
+            </button>
+            <button type="button" onclick="returnToPortalView(true)" class="group bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Salir de la aplicación">
+              <i class="fa-solid fa-power-off transition-transform group-hover:scale-110"></i>
+              <span class="hidden sm:inline">Salir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Modal Vista Previa Acta -->
+    <div id="print-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden">
+        <div class="bg-zamora-blue text-white px-4 py-3 flex justify-between items-center no-print">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-file-contract text-lg"></i>
+            <span class="font-bold text-sm sm:text-base">Vista Previa - Acta Oficial de Entrega/Recepción</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="modal-download-pdf-btn" type="button" onclick="downloadCurrentModalPDF()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+              <i class="fa-solid fa-file-arrow-down"></i> Descargar PDF
+            </button>
+            <button type="button" onclick="window.print()" class="bg-white text-zamora-blue hover:bg-blue-50 px-3 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+              <i class="fa-solid fa-print"></i> Imprimir
+            </button>
+            <button type="button" onclick="closePrintModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg">
+              <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white" id="print-area"></div>
+      </div>
+    </div>
+
+    <!-- Modal Confirmación -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
+        <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-xl">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2" id="confirm-title">¿Confirmar acción?</h3>
+        <p class="text-sm text-slate-600 mb-6" id="confirm-msg">Esta acción no se puede deshacer.</p>
+        <div class="flex gap-3 justify-center">
+          <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Cancelar</button>
+          <button type="button" id="confirm-btn-yes" class="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-sm transition">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Funcionarios -->
+    <div id="officials-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="bg-zamora-blue text-white px-4 py-3 flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-id-badge text-lg"></i>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base leading-tight">Base de Datos de Funcionarios</h3>
+              <p class="text-[11px] text-blue-100 leading-tight">Guarde, edite o elimine Nombre y Apellido con su C.I.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="seedSampleOfficials()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1" title="Cargar funcionarios de ejemplo">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Cargar Ejemplo
+            </button>
+            <button type="button" onclick="closeOfficialsModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg">
+              <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 space-y-4">
+          <form id="official-form" onsubmit="handleSaveOfficial(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex justify-between items-center">
+              <span id="official-form-title" class="text-xs font-extrabold uppercase tracking-wider text-zamora-blue flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i> Nuevo Funcionario
+              </span>
+              <button type="button" id="official-cancel-edit" onclick="resetOfficialForm()" class="hidden text-[11px] font-bold text-slate-500 hover:text-slate-800">
+                Cancelar edición
+              </button>
+            </div>
+            <input type="hidden" id="official_edit_id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre y Apellido *</label>
+                <input type="text" id="official_nombre" required placeholder="Ej: Francisco Pérez" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Cédula (C.I.) *</label>
+                <input type="text" id="official_ci" required placeholder="Ej: 12.345.678" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" id="official-submit-btn" class="bg-zamora-blue hover:bg-zamora-dark text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Funcionario
+              </button>
+            </div>
+          </form>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="officials-search" oninput="renderOfficialsList()" placeholder="Buscar por nombre o cédula..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+          </div>
+
+          <div id="officials-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Base de Datos de Unidades por Código -->
+    <div id="units-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="bg-zamora-blue text-white px-4 py-3 flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-truck-medical text-lg"></i>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base leading-tight">Catálogo de Unidades por Código</h3>
+              <p class="text-[11px] text-blue-100 leading-tight">Asigne cada código (ej. A-85) a su unidad y placa para autocompletar</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeUnitsModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg cursor-pointer">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 space-y-4">
+          <form id="unit-form" onsubmit="handleSaveUnit(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex justify-between items-center">
+              <span id="unit-form-title" class="text-xs font-extrabold uppercase tracking-wider text-zamora-blue flex items-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i> Registrar / Editar Unidad
+              </span>
+              <button type="button" id="unit-cancel-edit" onclick="resetUnitForm()" class="hidden text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                Cancelar edición
+              </button>
+            </div>
+            <input type="hidden" id="unit_edit_id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Código de Unidad *</label>
+                <input type="text" id="unit_code" required placeholder="Ej: A-85" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase font-extrabold text-zamora-blue focus:ring-2 focus:ring-zamora-blue outline-hidden">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo / Marca / Modelo *</label>
+                <input type="text" id="unit_marca" required placeholder="Ej: Ambulancia Super Duty" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Placas</label>
+                <input type="text" id="unit_placas" placeholder="Ej: A12B34C" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase font-semibold focus:ring-2 focus:ring-zamora-blue outline-hidden">
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" id="unit-submit-btn" class="bg-zamora-blue hover:bg-zamora-dark text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Unidad
+              </button>
+            </div>
+          </form>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="units-search" oninput="renderUnitsList()" placeholder="Buscar por código (A-85), modelo o placa..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+          </div>
+
+          <div id="units-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+      <section id="view-form" class="space-y-5">
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-zamora-blue flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check"></i> Progreso de Revisión (<span id="total-items-label">63</span> Ítems)
+              </span>
+              <span id="progress-text" class="text-xs font-extrabold text-slate-700">0 / 63 evaluados (0%)</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div id="progress-bar" class="bg-zamora-blue h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="markAllGood()" class="flex-1 sm:flex-none bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-check-double"></i> Todo Bueno
+            </button>
+            <button type="button" onclick="confirmResetForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5" title="Limpiar formulario">
+              <i class="fa-solid fa-rotate-left"></i> Limpiar
+            </button>
+          </div>
+        </div>
+
+        <form id="inspection-form" onsubmit="handleSaveInspection(event)" class="space-y-5">
+          <!-- 1. DATOS DE ENTREGA Y RECEPCIÓN -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-zamora-light/70 border-b border-blue-100 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-zamora-blue text-white flex items-center justify-center text-xs font-bold">1</div>
+                <h2 class="font-bold text-zamora-dark text-sm sm:text-base">Datos de Entrega y Recepción</h2>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-600">
+                Coloque la Cédula para mostrar la información del funcionario
+              </span>
+            </div>
+
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between gap-2 text-zamora-blue font-bold text-xs uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-user-check"></i> Funcionario que Entrega</span>
+                  <button type="button" onclick="openOfficialsModal()" class="text-[11px] font-bold text-zamora-medium hover:underline flex items-center gap-1 lowercase normal-case">
+                    <i class="fa-solid fa-address-book"></i> gestionar base
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-id-card text-zamora-blue"></i> Cédula (C.I.) *
+                    </label>
+                    <input type="text" id="entrega_ci" list="funcionarios-ci-datalist" oninput="onOfficialInput('entrega', 'ci')" onchange="onOfficialInput('entrega', 'ci')" onblur="onOfficialInput('entrega', 'ci')" required placeholder="Ej: V-12.345.678" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-calendar-day text-zamora-blue"></i> Fecha Entrega *
+                    </label>
+                    <input type="date" id="entrega_fecha" required class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-user-nurse text-zamora-blue"></i> Nombre y Apellido *
+                    </label>
+                    <input type="text" id="entrega_nombre" required placeholder="Se muestra al ingresar la cédula..." class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Grupo</label>
+                    <input type="text" id="entrega_grupo" readonly placeholder="—" class="w-full px-3 py-2.5 bg-blue-50 border border-slate-300 rounded-xl text-sm font-extrabold text-center text-zamora-blue outline-hidden">
+                  </div>
+                </div>
+                <div id="entrega_match_badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-between gap-2">
+                  <span id="entrega_match_text"></span>
+                  <span class="text-[10px] uppercase tracking-wider bg-emerald-600 text-white px-1.5 py-0.5 rounded">Verificado</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between gap-2 text-zamora-medium font-bold text-xs uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-user-shield"></i> Funcionario que Recibe</span>
+                  <button type="button" onclick="openOfficialsModal()" class="text-[11px] font-bold text-zamora-medium hover:underline flex items-center gap-1 lowercase normal-case">
+                    <i class="fa-solid fa-address-book"></i> gestionar base
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-id-card text-zamora-medium"></i> Cédula (C.I.) *
+                    </label>
+                    <input type="text" id="recibe_ci" list="funcionarios-ci-datalist" oninput="onOfficialInput('recibe', 'ci')" onchange="onOfficialInput('recibe', 'ci')" onblur="onOfficialInput('recibe', 'ci')" required placeholder="Ej: V-18.765.432" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-calendar-check text-zamora-medium"></i> Fecha Recepción *
+                    </label>
+                    <input type="date" id="recibe_fecha" required class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1.5">
+                      <i class="fa-solid fa-user-nurse text-zamora-medium"></i> Nombre y Apellido *
+                    </label>
+                    <input type="text" id="recibe_nombre" required placeholder="Se muestra al ingresar la cédula..." class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-zamora-blue focus:border-zamora-blue outline-hidden transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Grupo</label>
+                    <input type="text" id="recibe_grupo" readonly placeholder="—" class="w-full px-3 py-2.5 bg-blue-50 border border-slate-300 rounded-xl text-sm font-extrabold text-center text-zamora-medium outline-hidden">
+                  </div>
+                </div>
+                <div id="recibe_match_badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-between gap-2">
+                  <span id="recibe_match_text"></span>
+                  <span class="text-[10px] uppercase tracking-wider bg-emerald-600 text-white px-1.5 py-0.5 rounded">Verificado</span>
+                </div>
+              </div>
+            </div>
+
+            <datalist id="funcionarios-datalist"></datalist>
+            <datalist id="funcionarios-ci-datalist"></datalist>
+          </div>
+
+          <!-- 2. CARACTERÍSTICAS DEL VEHÍCULO / UNIDAD (POR CÓDIGO) -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-zamora-light/70 border-b border-blue-100 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-zamora-blue text-white flex items-center justify-center text-xs font-bold">2</div>
+                <h2 class="font-bold text-zamora-dark text-sm sm:text-base">Características del Vehículo / Unidad</h2>
+              </div>
+              <button type="button" onclick="openUnitsModal()" class="text-xs font-bold text-zamora-blue hover:bg-blue-100 bg-white border border-blue-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer">
+                <i class="fa-solid fa-truck-medical"></i> Gestionar Unidades (<span id="badge-units-count">0</span>)
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-barcode text-zamora-blue"></i> Código Unidad *</span>
+                    <span class="text-[10px] font-bold text-zamora-blue">Ej: A-85</span>
+                  </label>
+                  <input type="text"
+                         id="vehiculo_codigo"
+                         list="unidades-codigo-datalist"
+                         oninput="onUnitCodeInput()"
+                         onchange="onUnitCodeInput()"
+                         required
+                         placeholder="Ej: A-85"
+                         class="w-full px-3 py-2.5 bg-blue-50/60 border-2 border-zamora-blue/40 rounded-xl text-sm uppercase font-extrabold text-zamora-dark focus:bg-white focus:ring-2 focus:ring-zamora-blue outline-hidden transition">
+                  <datalist id="unidades-codigo-datalist"></datalist>
+                </div>
+
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-ambulance text-zamora-blue"></i> Información de Unidad (Tipo / Modelo) *</span>
+                    <span class="text-[10px] font-medium text-slate-400">Autocompletado</span>
+                  </label>
+                  <input type="text"
+                         id="vehiculo_marca"
+                         required
+                         placeholder="Ej: Ambulancia Super Duty"
+                         class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-zamora-blue outline-hidden transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-hashtag text-zamora-blue"></i> Placas *
+                  </label>
+                  <input type="text"
+                         id="vehiculo_placas"
+                         required
+                         placeholder="Ej: A12B34C"
+                         class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase font-semibold focus:bg-white focus:ring-2 focus:ring-zamora-blue outline-hidden transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gauge-high text-zamora-blue"></i> Kilometraje (Km) *
+                  </label>
+                  <div class="relative">
+                    <input type="number" id="vehiculo_km" required placeholder="Ej: 145200" class="w-full pl-3 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-zamora-blue outline-hidden transition">
+                    <span class="absolute right-3 top-2.5 text-xs font-bold text-slate-400">KM</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center pt-1">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 flex justify-between items-center">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-gas-pump text-zamora-blue"></i> Gasolina *</span>
+                    <span id="fuel-label" class="text-zamora-blue font-extrabold">1/2 Tanque</span>
+                  </label>
+                  <input type="hidden" id="vehiculo_gasolina" value="1/2">
+                  <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="setFuel('Reserva', 0)" class="fuel-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-white" data-val="Reserva">E</button>
+                    <button type="button" onclick="setFuel('1/4', 1)" class="fuel-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-white" data-val="1/4">1/4</button>
+                    <button type="button" onclick="setFuel('1/2', 2)" class="fuel-btn py-2 rounded-lg text-xs font-bold transition bg-zamora-blue text-white shadow-xs" data-val="1/2">1/2</button>
+                    <button type="button" onclick="setFuel('3/4', 3)" class="fuel-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-white" data-val="3/4">3/4</button>
+                    <button type="button" onclick="setFuel('Full', 4)" class="fuel-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-white" data-val="Full">F</button>
+                  </div>
+                </div>
+
+                <div id="unit_match_badge" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between gap-2">
+                  <span id="unit_match_text" class="flex items-center gap-1.5"></span>
+                  <span class="text-[10px] uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full shrink-0">Unidad Verificada</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. INSPECCIÓN DE COMPONENTES Y ACCESORIOS -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-[#F2F7FD] border-b border-blue-100/80 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-[#0047AB] text-white flex items-center justify-center text-xs font-extrabold shadow-xs">3</div>
+                <h2 class="font-extrabold text-[#0F172A] text-sm sm:text-base tracking-tight">
+                  Inspección de Componentes y Accesorios (<span id="checklist-header-count">63</span> Ítems)
+                </h2>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+                <input type="text" id="checklist-search" oninput="filterChecklist()" placeholder="Buscar ítem (ej. Caucho, Luz...)"
+                       class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#0047AB] outline-hidden shadow-2xs">
+              </div>
+            </div>
+
+            <div class="bg-white px-4 pt-2.5 border-b border-slate-200 flex items-center gap-1 overflow-x-auto no-scrollbar text-xs font-bold">
+              <button type="button" onclick="filterCategory('ALL')" data-cat="ALL"
+                      class="cat-tab px-3.5 py-2.5 rounded-t-xl border border-b-0 border-slate-200 bg-[#F8FAFC] text-[#0047AB] flex items-center gap-1.5 shrink-0 -mb-px transition cursor-pointer">
+                <i class="fa-solid fa-clipboard-check text-[11px]"></i>
+                <span>Todos (<span id="cat-count-ALL">63</span>)</span>
+              </button>
+              <button type="button" onclick="filterCategory('MECANICA')" data-cat="MECANICA"
+                      class="cat-tab px-3.5 py-2.5 rounded-t-xl border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                <i class="fa-solid fa-wrench text-[11px]"></i>
+                <span>Mecánica y Fluidos (<span id="cat-count-MECANICA">15</span>)</span>
+              </button>
+              <button type="button" onclick="filterCategory('LUCES')" data-cat="LUCES"
+                      class="cat-tab px-3.5 py-2.5 rounded-t-xl border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                <i class="fa-solid fa-lightbulb text-[11px]"></i>
+                <span>Luces y Señalización (<span id="cat-count-LUCES">18</span>)</span>
+              </button>
+              <button type="button" onclick="filterCategory('ACCESORIOS')" data-cat="ACCESORIOS"
+                      class="cat-tab px-3.5 py-2.5 rounded-t-xl border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                <i class="fa-solid fa-shield-halved text-[11px]"></i>
+                <span>Accesorios y Seguridad (<span id="cat-count-ACCESORIOS">16</span>)</span>
+              </button>
+              <button type="button" onclick="filterCategory('CARROCERIA')" data-cat="CARROCERIA"
+                      class="cat-tab px-3.5 py-2.5 rounded-t-xl border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                <i class="fa-solid fa-truck-medical text-[11px]"></i>
+                <span>Carrocería y Cabina (<span id="cat-count-CARROCERIA">14</span>)</span>
+              </button>
+            </div>
+
+            <div id="checklist-container" class="p-4 sm:p-5 space-y-6 bg-[#F8FAFC]/80"></div>
+
+            <div class="bg-slate-50/90 border-t border-slate-200 p-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold">
+                  <i class="fa-solid fa-plus"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-800 text-xs sm:text-sm">Agregar Ítems Personalizados al Checklist</h3>
+                  <p class="text-[11px] text-slate-500">Si falta algún equipo, herramienta o accesorio en la lista, agréguelo en el bloque correspondiente.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="text" id="custom-item-name" placeholder="Nombre del nuevo ítem..." class="sm:col-span-6 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+                <select id="custom-item-cat" class="sm:col-span-3 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-zamora-blue outline-hidden">
+                  <option value="MECANICA">Mecánica y Fluidos</option>
+                  <option value="LUCES">Luces y Señalización</option>
+                  <option value="ACCESORIOS">Accesorios y Seguridad</option>
+                  <option value="CARROCERIA">Carrocería y Cabina</option>
+                </select>
+                <button type="button" onclick="addCustomChecklistItem()" class="sm:col-span-3 bg-zamora-blue hover:bg-zamora-dark text-white px-3 py-2 rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-circle-plus"></i> Agregar a la Lista
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. OBSERVACIONES GENERALES Y FIRMAS DIGITALES -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-zamora-light/70 border-b border-blue-100 px-4 py-3 flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-zamora-blue text-white flex items-center justify-center text-xs font-bold">4</div>
+              <h2 class="font-bold text-zamora-dark text-sm sm:text-base">Observaciones Generales y Firmas Digitales</h2>
+            </div>
+
+            <div class="p-4 space-y-5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-comment-medical text-zamora-blue"></i> Observaciones / Novedades / Faltantes
+                </label>
+                <textarea id="observaciones" rows="3" placeholder="Detalle cualquier novedad mecánica, golpes en carrocería, faltante de equipos médicos o requerimientos de mantenimiento..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-zamora-blue outline-hidden transition"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <i class="fa-solid fa-signature text-zamora-blue"></i> Firma: Quien Entrega
+                    </span>
+                    <button type="button" onclick="clearSignature('entrega')" class="text-xs text-red-600 hover:text-red-700 font-semibold flex items-center gap-1">
+                      <i class="fa-solid fa-eraser"></i> Borrar
+                    </button>
+                  </div>
+                  <div class="bg-white border border-slate-300 rounded-lg overflow-hidden">
+                    <canvas id="sig-entrega" class="signature-pad w-full h-36 cursor-crosshair"></canvas>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-1 text-center">Dibuje su firma con el dedo o mouse arriba</p>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <i class="fa-solid fa-signature text-zamora-medium"></i> Firma: Quien Recibe
+                    </span>
+                    <button type="button" onclick="clearSignature('recibe')" class="text-xs text-red-600 hover:text-red-700 font-semibold flex items-center gap-1">
+                      <i class="fa-solid fa-eraser"></i> Borrar
+                    </button>
+                  </div>
+                  <div class="bg-white border border-slate-300 rounded-lg overflow-hidden">
+                    <canvas id="sig-recibe" class="signature-pad w-full h-36 cursor-crosshair"></canvas>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-1 text-center">Dibuje su firma con el dedo o mouse arriba</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" class="flex-1 bg-zamora-blue hover:bg-zamora-dark text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-blue-900/20 transition flex items-center justify-center gap-2 text-base cursor-pointer">
+              <i class="fa-solid fa-floppy-disk"></i> Guardar Recepción en Historial
+            </button>
+            <button type="button" onclick="saveAndPrint()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-emerald-900/20 transition flex items-center justify-center gap-2 text-base cursor-pointer">
+              <i class="fa-solid fa-file-arrow-down"></i> Guardar y Descargar PDF
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-history" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-zamora-dark flex items-center gap-2">
+              <i class="fa-solid fa-folder-open text-zamora-blue"></i> Historial de Recepciones Guardadas
+            </h2>
+            <p class="text-xs text-slate-500">Todos los registros se almacenan de forma local en este dispositivo.</p>
+          </div>
+          <div class="flex gap-2 w-full sm:w-auto">
+            <button type="button" onclick="exportBackupJSON()" class="flex-1 sm:flex-none bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Respaldar JSON
+            </button>
+            <button type="button" onclick="confirmClearAllHistory()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-trash"></i> Vaciar
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+          <input type="text" id="history-search" oninput="renderHistory()" placeholder="Buscar por código (A-85), unidad, placa, funcionario o fecha..." class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm shadow-xs focus:ring-2 focus:ring-zamora-blue outline-hidden">
+        </div>
+
+        <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </main>
+
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-40 flex justify-around p-2 pb-safe">
+      <button type="button" onclick="switchTab('form')" id="nav-mob-form" class="flex-1 flex flex-col items-center py-1.5 text-zamora-blue font-bold text-xs">
+        <i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i>
+        <span>Inspección</span>
+      </button>
+      <button type="button" onclick="switchTab('history')" id="nav-mob-history" class="flex-1 flex flex-col items-center py-1.5 text-slate-500 font-semibold text-xs relative">
+        <div class="relative">
+          <i class="fa-solid fa-database text-lg mb-0.5"></i>
+          <span id="badge-count-mob" class="absolute -top-1 -right-3 bg-zamora-blue text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </div>
+        <span>Historial</span>
+      </button>
+      <button type="button" onclick="openOfficialsModal()" id="nav-mob-officials" class="flex-1 flex flex-col items-center py-1.5 text-slate-500 font-semibold text-xs relative">
+        <div class="relative">
+          <i class="fa-solid fa-users-gear text-lg mb-0.5"></i>
+          <span id="badge-officials-mob" class="absolute -top-1 -right-3 bg-emerald-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </div>
+        <span>Funcionarios</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE RECUPERACIÓN DE CONTRASEÑA VÍA GMAIL                         -->
+  <!-- ===================================================================== -->
+  <div id="recoveryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="glass-portal-card w-full max-w-md p-6 sm:p-7 relative">
+      <button type="button" onclick="closeRecoveryModal()" aria-label="Cerrar ventana" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center font-bold cursor-pointer">
+        ✕
+      </button>
+      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Recuperar Contraseña vía Gmail</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        Ingresa tu cédula y tu correo Gmail registrado para validar tu identidad y restablecer tu clave.
+      </p>
+      <div id="recoveryAlert" class="hidden mt-3 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border"></div>
+      <form id="recoveryForm" onsubmit="handleRecoverySubmit(event)" class="space-y-3.5 mt-4" novalidate>
+        <div>
+          <label for="recCedula" class="block text-xs font-bold text-slate-700 mb-1">Cédula Registrada</label>
+          <input type="text" id="recCedula" placeholder="V-00.000.000" oninput="formatVenezuelanCedula(this)" class="portal-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900" />
+        </div>
+        <div>
+          <label for="recGmail" class="block text-xs font-bold text-slate-700 mb-1">Correo Gmail Asociado</label>
+          <input type="email" id="recGmail" placeholder="usuario@gmail.com" class="portal-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900" />
+        </div>
+        <div id="recoveryNewPassBlock" class="hidden space-y-3 pt-1 border-t border-slate-300/60">
+          <div>
+            <label for="recNewClave" class="block text-xs font-bold text-slate-700 mb-1">Nueva Clave de Acceso</label>
+            <input type="password" id="recNewClave" placeholder="Escribe tu nueva clave" class="portal-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="recConfirmClave" class="block text-xs font-bold text-slate-700 mb-1">Confirmar Nueva Clave</label>
+            <input type="password" id="recConfirmClave" placeholder="Repite tu nueva clave" class="portal-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900" />
+          </div>
+        </div>
+        <button type="submit" id="recoverySubmitBtn" class="btn-institutional w-full py-2.5 px-5 rounded-full text-white font-bold text-sm cursor-pointer">
+          Verificar Datos y Enviar Código
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT UNIFICADO                                                      -->
+  <!-- ===================================================================== -->
+    <script src="js/app.js"></script>
+</body>
+</html>

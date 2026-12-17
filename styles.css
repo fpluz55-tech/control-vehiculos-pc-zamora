@@ -1,0 +1,142 @@
+* { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes portalShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.6deg); }
+      30% { transform: translateX(8px) rotate(0.6deg); }
+      45% { transform: translateX(-7px) rotate(-0.4deg); }
+      60% { transform: translateX(7px) rotate(0.4deg); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+
+    .shake-alert { animation: portalShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+    .alcaldia-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: #042454;
+      background-image:
+        radial-gradient(circle at 14% 18%, rgba(96, 165, 250, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 86% 22%, rgba(37, 99, 235, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(13, 99, 214, 0.48) 0%, transparent 55%),
+        linear-gradient(135deg, #042454 0%, #074196 52%, #0D63D6 100%);
+      filter: blur(10px);
+      transform: scale(1.04);
+      transition: background 0.35s ease, background-color 0.35s ease;
+    }
+
+    .alcaldia-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 55%, rgba(74, 222, 128, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 82% 48%, rgba(251, 191, 36, 0.09) 0%, transparent 42%),
+        linear-gradient(180deg, rgba(4, 36, 84, 0.18) 0%, rgba(4, 36, 84, 0.34) 100%);
+    }
+
+    .glass-portal-card {
+      position: relative;
+      background: rgba(235, 243, 255, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 24px 60px -12px rgba(2, 18, 46, 0.55),
+        inset 24px 0 36px -24px rgba(134, 239, 172, 0.34),
+        inset -24px 0 36px -24px rgba(253, 224, 71, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .role-pill-btn {
+      transition: all 0.2s ease;
+      border-radius: 9999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .role-pill-btn.active-role {
+      background: #0D63D6;
+      color: #FFFFFF;
+      border: 1px solid #0D63D6;
+      box-shadow: 0 6px 16px -4px rgba(13, 99, 214, 0.48);
+    }
+
+    .role-pill-btn.inactive-role {
+      background: rgba(255, 255, 255, 0.72);
+      color: #0949A3;
+      border: 1px solid rgba(13, 99, 214, 0.35);
+    }
+
+    .role-pill-btn.inactive-role:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #0D63D6;
+    }
+
+    .portal-input {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .portal-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: #0D63D6;
+      box-shadow: 0 0 0 3px rgba(13, 99, 214, 0.18);
+    }
+
+    .btn-institutional {
+      background: linear-gradient(180deg, #1672EB 0%, #0D63D6 100%);
+      box-shadow: 0 8px 20px -6px rgba(13, 99, 214, 0.58);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-institutional:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 24px -6px rgba(13, 99, 214, 0.68);
+    }
+
+    .btn-institutional:active { transform: scale(0.99); }
+
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(13, 99, 214, 0.28); border-radius: 9999px; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .signature-pad {
+      touch-action: none;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+      @page { size: letter portrait; margin: 10mm; }
+    }
